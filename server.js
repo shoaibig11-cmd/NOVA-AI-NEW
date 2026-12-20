@@ -20,7 +20,7 @@ app.get("/", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, language } = req.body;
 
     if (!message || typeof message !== "string") {
       return res.status(400).json({
@@ -28,12 +28,17 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    const languageInstruction =
+      !language || language === "auto" || language === "Other"
+        ? "Automatically detect the user's language and reply in the same language."
+        : `Reply in ${language}.`;
+
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
         {
           role: "system",
-          content: "You are NOVA AI, a friendly worldwide multilingual AI assistant. Automatically detect the user's language and reply in the same language. Be helpful, accurate and friendly."
+          content: `You are NOVA AI, a friendly worldwide multilingual AI assistant. Be helpful, accurate and friendly. ${languageInstruction}`
         },
         {
           role: "user",
