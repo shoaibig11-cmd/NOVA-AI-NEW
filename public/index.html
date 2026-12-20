@@ -3,13 +3,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOVA AI</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -22,56 +20,52 @@
     }
 
     header {
-      padding: 20px;
       text-align: center;
+      padding: 20px;
       background: #111a30;
-      border-bottom: 1px solid #263451;
     }
 
-    header h1 {
-      margin: 0;
-      color: #72c7ff;
-      font-size: 28px;
-    }
+    h1 { color: #72c7ff; margin: 0; }
 
-    header p {
-      color: #aab8d0;
-      margin: 7px 0 0;
-    }
+    header p { color: #aab8d0; }
 
     main {
       width: 100%;
       max-width: 700px;
-      margin: auto;
-      padding: 20px;
+      margin: 0 auto;
+      padding: 16px;
       flex: 1;
       display: flex;
       flex-direction: column;
     }
 
+    select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      background: #18243b;
+      color: white;
+      border: 1px solid #30415f;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
     #chat {
       flex: 1;
-      min-height: 300px;
+      min-height: 250px;
       padding: 15px 0;
     }
 
     .welcome {
       text-align: center;
-      margin: 70px 0 30px;
-    }
-
-    .welcome h2 {
-      font-size: 25px;
-    }
-
-    .welcome p {
+      margin: 60px 0;
       color: #aab8d0;
     }
 
     .message {
-      padding: 13px 16px;
-      border-radius: 15px;
+      padding: 14px;
       margin: 12px 0;
+      border-radius: 15px;
       line-height: 1.5;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -79,21 +73,22 @@
 
     .user {
       background: #174b78;
-      margin-left: 35px;
+      margin-left: 30px;
     }
 
     .bot {
       background: #18243b;
-      margin-right: 20px;
+      margin-right: 15px;
     }
 
     .input-area {
       display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 12px;
+      padding: 10px;
       background: #111a30;
       border: 1px solid #30415f;
-      border-radius: 18px;
+      border-radius: 16px;
     }
 
     input {
@@ -110,21 +105,16 @@
     button {
       border: none;
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 12px;
       background: #168ce0;
       color: white;
       font-weight: bold;
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: 0.5;
-    }
+    #voice { background: #263c5c; }
 
-    #voice {
-      background: #263c5c;
-      font-size: 18px;
-    }
+    button:disabled { opacity: 0.5; }
 
     footer {
       text-align: center;
@@ -143,23 +133,40 @@
   </header>
 
   <main>
+    <label for="language">Choose your language:</label>
+
+    <select id="language">
+      <option value="auto">🌍 Automatic detection</option>
+      <option value="English">English</option>
+      <option value="Urdu">اردو</option>
+      <option value="Arabic">العربية</option>
+      <option value="Hindi">हिन्दी</option>
+      <option value="Punjabi">ਪੰਜਾਬੀ</option>
+      <option value="Spanish">Español</option>
+      <option value="French">Français</option>
+      <option value="German">Deutsch</option>
+      <option value="Chinese">中文</option>
+      <option value="Japanese">日本語</option>
+      <option value="Portuguese">Português</option>
+      <option value="Italian">Italiano</option>
+      <option value="Bengali">বাংলা</option>
+      <option value="Turkish">Türkçe</option>
+      <option value="Russian">Русский</option>
+      <option value="Persian">فارسی</option>
+      <option value="Pashto">پښتو</option>
+      <option value="Other">Other language</option>
+    </select>
+
     <div id="chat">
       <div class="welcome">
         <h2>What can I help you with?</h2>
-        <p>Ask anything. NOVA AI understands different languages.</p>
+        <p>Ask NOVA AI anything.</p>
       </div>
     </div>
 
     <div class="input-area">
-      <button id="voice" type="button" title="Speak to NOVA AI">🎤</button>
-
-      <input
-        id="message"
-        type="text"
-        placeholder="Message NOVA AI..."
-        autocomplete="off"
-      >
-
+      <button id="voice" type="button">🎤</button>
+      <input id="message" placeholder="Message NOVA AI...">
       <button id="send" type="button">Send</button>
     </div>
   </main>
@@ -171,41 +178,61 @@
     const input = document.getElementById("message");
     const send = document.getElementById("send");
     const voice = document.getElementById("voice");
+    const language = document.getElementById("language");
+
+    const languageCodes = {
+      English: "en-GB",
+      Urdu: "ur-PK",
+      Arabic: "ar-SA",
+      Hindi: "hi-IN",
+      Punjabi: "pa-IN",
+      Spanish: "es-ES",
+      French: "fr-FR",
+      German: "de-DE",
+      Chinese: "zh-CN",
+      Japanese: "ja-JP",
+      Portuguese: "pt-BR",
+      Italian: "it-IT",
+      Bengali: "bn-BD",
+      Turkish: "tr-TR",
+      Russian: "ru-RU",
+      Persian: "fa-IR",
+      Pashto: "ps-AF"
+    };
 
     function addMessage(text, type) {
       const welcome = document.querySelector(".welcome");
-
-      if (welcome) {
-        welcome.remove();
-      }
+      if (welcome) welcome.remove();
 
       const div = document.createElement("div");
       div.className = "message " + type;
       div.textContent = text;
-
       chat.appendChild(div);
-      div.scrollIntoView({
-        behavior: "smooth",
-        block: "end"
-      });
-
+      div.scrollIntoView({ behavior: "smooth", block: "end" });
       return div;
+    }
+
+    function speakReply(text, selectedLanguage) {
+      if (!("speechSynthesis" in window)) return;
+
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = languageCodes[selectedLanguage] ||
+        navigator.language || "en-GB";
+      window.speechSynthesis.speak(speech);
     }
 
     async function sendMessage() {
       const message = input.value.trim();
-
       if (!message || send.disabled) return;
 
-      addMessage(message, "user");
+      const selectedLanguage = language.value;
 
+      addMessage(message, "user");
       input.value = "";
       send.disabled = true;
 
-      const waiting = addMessage(
-        "NOVA AI is thinking...",
-        "bot"
-      );
+      const waiting = addMessage("NOVA AI is thinking...", "bot");
 
       try {
         const response = await fetch("/api/chat", {
@@ -213,70 +240,58 @@
           headers: {
             "Content-Type": "application/json"
           },
-        body: JSON.stringify({
-  message,
-  language: document.getElementById("language").value
-})
+          body: JSON.stringify({
+            message: message,
+            language: selectedLanguage
+          })
+        });
+
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.error || "Something went wrong."
-          );
+          throw new Error(data.error || "Server error.");
         }
 
         waiting.textContent = data.reply;
-
-        speakReply(data.reply);
+        speakReply(data.reply, selectedLanguage);
 
       } catch (error) {
         waiting.textContent =
-          error.message || "Unable to connect. Please try again.";
+          "Unable to connect to NOVA AI. Please try again.";
       } finally {
         send.disabled = false;
         input.focus();
       }
     }
 
-    function speakReply(reply) {
-      if (!("speechSynthesis" in window)) return;
-
-      speechSynthesis.cancel();
-
-      const speech = new SpeechSynthesisUtterance(reply);
-
-      speech.lang = navigator.language || "en-US";
-      speech.rate = 1;
-
-      speechSynthesis.speak(speech);
-    }
-
     send.addEventListener("click", sendMessage);
 
     input.addEventListener("keydown", function(event) {
       if (event.key === "Enter") {
+        event.preventDefault();
         sendMessage();
       }
     });
 
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
     voice.addEventListener("click", function() {
-      if (!SpeechRecognition) {
-        alert(
-          "Voice input is not supported by this browser. Please try Chrome."
-        );
+      const Recognition = window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+      if (!Recognition) {
+        alert("Please use Chrome for voice input.");
         return;
       }
 
-      const recognition = new SpeechRecognition();
+      const recognition = new Recognition();
 
-      recognition.lang = navigator.language || "en-US";
+      recognition.lang = languageCodes[language.value] ||
+        navigator.language || "en-GB";
+
       recognition.interimResults = false;
 
-      voice.textContent = "🔴";
+      recognition.onstart = function() {
+        voice.textContent = "🔴";
+      };
 
       recognition.onresult = function(event) {
         input.value = event.results[0][0].transcript;
@@ -284,44 +299,20 @@
       };
 
       recognition.onerror = function() {
-        alert("Sorry, I couldn't hear you. Please try again.");
+        alert("Voice input failed. Check microphone permission.");
       };
 
       recognition.onend = function() {
         voice.textContent = "🎤";
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (error) {
+        voice.textContent = "🎤";
+      }
     });
   </script>
 
 </body>
 </html>
-<main>
-  <div style="margin-bottom:15px;">
-  <label for="language" style="color:#aab8d0;">
-    Choose your language:
-  </label>
-
-  <select id="language" style="width:100%;padding:12px;margin-top:8px;border-radius:10px;background:#18243b;color:white;border:1px solid #30415f;">
-    <option value="auto">🌍 Automatic detection</option>
-    <option value="English">English</option>
-    <option value="Urdu">اردو</option>
-    <option value="Arabic">العربية</option>
-    <option value="Hindi">हिन्दी</option>
-    <option value="Punjabi">ਪੰਜਾਬੀ</option>
-    <option value="Spanish">Español</option>
-    <option value="French">Français</option>
-    <option value="German">Deutsch</option>
-    <option value="Chinese">中文</option>
-    <option value="Japanese">日本語</option>
-    <option value="Portuguese">Português</option>
-    <option value="Italian">Italiano</option>
-    <option value="Bengali">বাংলা</option>
-    <option value="Turkish">Türkçe</option>
-    <option value="Russian">Русский</option>
-    <option value="Persian">فارسی</option>
-    <option value="Pashto">پښتو</option>
-    <option value="Other">Other language</option>
-  </select>
-  </div>
