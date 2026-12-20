@@ -213,9 +213,10 @@
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ message })
-        });
-
+        body: JSON.stringify({
+  message,
+  language: document.getElementById("language").value
+})
         const data = await response.json();
 
         if (!response.ok) {
