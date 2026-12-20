@@ -188,12 +188,79 @@
         input.focus();
       }
     }
-
+</script>
     send.addEventListener("click", sendMessage);
 
     input.addEventListener("keydown", function(event) {
       if (event.key === "Enter") sendMessage();
     });
   </script>
+<script>
+  
+const voiceButton = document.createElement("button");
+voiceButton.textContent = "🎤";
+voiceButton.title = "Speak to NOVA AI";
+voiceButton.style.margin = "10px";
+document.querySelector(".input-area").prepend(voiceButton);
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+voiceButton.addEventListener("click", () => {
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported by this browser. Please try Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = navigator.language || "en-US";
+  recognition.interimResults = false;
+
+  voiceButton.textContent = "🔴 Listening...";
+
+  recognition.onresult = (event) => {
+    document.getElementById("message").value =
+      event.results[0][0].transcript;
+    document.getElementById("send").click();
+  };
+
+  recognition.onerror = () => {
+    alert("Sorry, I couldn't hear you. Please try again.");
+  };
+
+  recognition.onend = () => {
+    voiceButton.textContent = "🎤";
+  };
+
+  recognition.start();
+});
+
+const chatObserver = new MutationObserver(() => {
+  const messages = document.querySelectorAll(".message.bot");
+  if (!messages.length) return;
+
+  const latest = messages[messages.length - 1];
+  const reply = latest.textContent;
+
+  if (
+    reply &&
+    reply !== "NOVA AI is thinking..." &&
+    !latest.dataset.spoken
+  ) {
+    latest.dataset.spoken = "true";
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(reply);
+    speech.lang = navigator.language || "en-US";
+    speechSynthesis.speak(speech);
+  }
+});
+
+chatObserver.observe(document.getElementById("chat"), {
+  childList: true,
+  subtree: true,
+  characterData: true
+});
+  
 </body>
 </html>
