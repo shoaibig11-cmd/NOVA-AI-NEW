@@ -1,11 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NOVA AI</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -56,8 +60,13 @@
       margin: 70px 0 30px;
     }
 
-    .welcome h2 { font-size: 25px; }
-    .welcome p { color: #aab8d0; }
+    .welcome h2 {
+      font-size: 25px;
+    }
+
+    .welcome p {
+      color: #aab8d0;
+    }
 
     .message {
       padding: 13px 16px;
@@ -101,14 +110,21 @@
     button {
       border: none;
       border-radius: 12px;
-      padding: 12px 18px;
+      padding: 12px 16px;
       background: #168ce0;
       color: white;
       font-weight: bold;
       cursor: pointer;
     }
 
-    button:disabled { opacity: 0.5; }
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #voice {
+      background: #263c5c;
+      font-size: 18px;
+    }
 
     footer {
       text-align: center;
@@ -118,7 +134,9 @@
     }
   </style>
 </head>
+
 <body>
+
   <header>
     <h1>✦ NOVA AI</h1>
     <p>Your intelligent worldwide assistant</p>
@@ -128,13 +146,21 @@
     <div id="chat">
       <div class="welcome">
         <h2>What can I help you with?</h2>
-        <p>Ask anything. NOVA AI can understand and reply in different languages.</p>
+        <p>Ask anything. NOVA AI understands different languages.</p>
       </div>
     </div>
 
     <div class="input-area">
-      <input id="message" type="text" placeholder="Message NOVA AI..." autocomplete="off">
-      <button id="send">Send</button>
+      <button id="voice" type="button" title="Speak to NOVA AI">🎤</button>
+
+      <input
+        id="message"
+        type="text"
+        placeholder="Message NOVA AI..."
+        autocomplete="off"
+      >
+
+      <button id="send" type="button">Send</button>
     </div>
   </main>
 
@@ -144,124 +170,129 @@
     const chat = document.getElementById("chat");
     const input = document.getElementById("message");
     const send = document.getElementById("send");
+    const voice = document.getElementById("voice");
 
     function addMessage(text, type) {
       const welcome = document.querySelector(".welcome");
-      if (welcome) welcome.remove();
+
+      if (welcome) {
+        welcome.remove();
+      }
 
       const div = document.createElement("div");
       div.className = "message " + type;
       div.textContent = text;
+
       chat.appendChild(div);
-      div.scrollIntoView({ behavior: "smooth", block: "end" });
+      div.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+      });
+
       return div;
     }
 
     async function sendMessage() {
       const message = input.value.trim();
+
       if (!message || send.disabled) return;
 
       addMessage(message, "user");
+
       input.value = "";
       send.disabled = true;
 
-      const waiting = addMessage("NOVA AI is thinking...", "bot");
+      const waiting = addMessage(
+        "NOVA AI is thinking...",
+        "bot"
+      );
 
       try {
         const response = await fetch("/api/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({ message })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || "Something went wrong.");
+          throw new Error(
+            data.error || "Something went wrong."
+          );
         }
 
         waiting.textContent = data.reply;
+
+        speakReply(data.reply);
+
       } catch (error) {
-        waiting.textContent = error.message || "Unable to connect. Please try again.";
+        waiting.textContent =
+          error.message || "Unable to connect. Please try again.";
       } finally {
         send.disabled = false;
         input.focus();
       }
     }
-</script>
+
+    function speakReply(reply) {
+      if (!("speechSynthesis" in window)) return;
+
+      speechSynthesis.cancel();
+
+      const speech = new SpeechSynthesisUtterance(reply);
+
+      speech.lang = navigator.language || "en-US";
+      speech.rate = 1;
+
+      speechSynthesis.speak(speech);
+    }
+
     send.addEventListener("click", sendMessage);
 
     input.addEventListener("keydown", function(event) {
-      if (event.key === "Enter") sendMessage();
+      if (event.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    voice.addEventListener("click", function() {
+      if (!SpeechRecognition) {
+        alert(
+          "Voice input is not supported by this browser. Please try Chrome."
+        );
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+
+      recognition.lang = navigator.language || "en-US";
+      recognition.interimResults = false;
+
+      voice.textContent = "🔴";
+
+      recognition.onresult = function(event) {
+        input.value = event.results[0][0].transcript;
+        sendMessage();
+      };
+
+      recognition.onerror = function() {
+        alert("Sorry, I couldn't hear you. Please try again.");
+      };
+
+      recognition.onend = function() {
+        voice.textContent = "🎤";
+      };
+
+      recognition.start();
     });
   </script>
-<script>
-  
-const voiceButton = document.createElement("button");
-voiceButton.textContent = "🎤";
-voiceButton.title = "Speak to NOVA AI";
-voiceButton.style.margin = "10px";
-document.querySelector(".input-area").prepend(voiceButton);
 
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-voiceButton.addEventListener("click", () => {
-  if (!SpeechRecognition) {
-    alert("Voice input is not supported by this browser. Please try Chrome.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = navigator.language || "en-US";
-  recognition.interimResults = false;
-
-  voiceButton.textContent = "🔴 Listening...";
-
-  recognition.onresult = (event) => {
-    document.getElementById("message").value =
-      event.results[0][0].transcript;
-    document.getElementById("send").click();
-  };
-
-  recognition.onerror = () => {
-    alert("Sorry, I couldn't hear you. Please try again.");
-  };
-
-  recognition.onend = () => {
-    voiceButton.textContent = "🎤";
-  };
-
-  recognition.start();
-});
-
-const chatObserver = new MutationObserver(() => {
-  const messages = document.querySelectorAll(".message.bot");
-  if (!messages.length) return;
-
-  const latest = messages[messages.length - 1];
-  const reply = latest.textContent;
-
-  if (
-    reply &&
-    reply !== "NOVA AI is thinking..." &&
-    !latest.dataset.spoken
-  ) {
-    latest.dataset.spoken = "true";
-    speechSynthesis.cancel();
-
-    const speech = new SpeechSynthesisUtterance(reply);
-    speech.lang = navigator.language || "en-US";
-    speechSynthesis.speak(speech);
-  }
-});
-
-chatObserver.observe(document.getElementById("chat"), {
-  childList: true,
-  subtree: true,
-  characterData: true
-});
-  </script>
-  
 </body>
 </html>
